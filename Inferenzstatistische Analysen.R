@@ -1,6 +1,6 @@
 # Inferenzstatistische Analysen (SOEP 2014–2023) ------------------------------
 #
-# Modelle (jeweils als Fixed-Effects- und als Hybridmodell):
+# Modelle (jeweils als Fixed-Effects- und als Hybridmodell spezifiziert):
 #   M1: Prädiktoren
 #   M2: + Jahres-FE und Prädiktoren × Jahr (H1a, H2a, H2b)
 #   M3: + Kontrollvariablen (H1a, H2a, H2b)
