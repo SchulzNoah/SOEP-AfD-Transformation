@@ -1,0 +1,25 @@
+# SOEP-Daten dürfen nicht weitergegeben werden (Datennutzungsvertrag)
+[Dd]ata/*
+# Ausnahme: öffentliche Wahlergebnisse
+!Data/BTW2025.csv
+!Data/LTW_2026_Sachsen-Anhalt.csv
+*.rds
+*.RDS
+*.sav
+*.dta
+*.RData
+*.rda
+
+# Geodaten (öffentlich verfügbar, siehe README)
+Geodaten/
+
+# R und RStudio
+.Rhistory
+.Rproj.user/
+.Renviron
+
+# Temporäre Dateien
+~$*
+*_neu.xlsx
+Thumbs.db
+.DS_Store
