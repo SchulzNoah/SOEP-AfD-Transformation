@@ -1,6 +1,6 @@
 # Deskriptive Analysen (SOEP 2014–2023) -------------------------------------
 #
-# Abbildungen 2, 3, 4 und 7 sowie die Tabellen 3 bis 8 (Nummern wie in der Arbeit)
+# Abbildungen 2, 3, 4 und 7 sowie die Tabellen 3 bis 8
 # Vorher "Data Cleaning.R" laufen lassen
 
 library(tidyverse)
@@ -21,11 +21,10 @@ soep_svy <- svydesign(
   strata  = ~strat,
   weights = ~weight,
   data    = soep |> filter(!is.na(weight), weight > 0),
-  nest    = TRUE
-)
+  nest    = TRUE)
 
 
-# Gestaltung ---------------------------------------------------------------
+# Festlegung des Themes ---------------------------------------------------------------
 
 jahre        <- 2014:2023
 jahre_breaks <- seq(2014, 2023, 1)
@@ -45,11 +44,13 @@ make_scales <- function(stile) {
   )
 }
 
+# Festlegung des Farbschemas
 stile_afd    <- list("AfD-Anhänger" = stil_blau, "Nicht-AfD-Anhänger" = stil_grau)
 stile_region <- list("Gesamtdeutschland" = stil_blau,
                      "Westdeutschland"   = stil_grau,
                      "Ostdeutschland"    = stil_rot)
 
+# Definition eines einheitlichen ggplot-Themes
 theme_soep <- function(base_size = 11) {
   theme_bw(base_size = base_size, base_family = "Arial") +
     theme(
@@ -81,6 +82,7 @@ theme_soep <- function(base_size = 11) {
     )
 }
 
+# Prozentwert-Formatierung
 pct_lab <- \(x) paste0(number(x * 100, accuracy = 1), " %")
 # Achsenwerte mit Dezimalkomma, glatte Zahlen ohne ",0"
 achse_lab <- function(x) {
@@ -331,7 +333,7 @@ soep_voll <- soep |> filter(weight > 0)                  # alle Wahlberechtigten
 ana       <- readRDS("Data/soep_analysesample.rds")$ana  # Sample der Regressionen
 
 # Einheitliches Tabellenformat (in beiden Analyseskripten gleich)
-#   gruppen: zweite Kopfzeile, linien: Trennlinie über diesen Zeilen, links: linksbündige Spalten
+# Gruppen: zweite Kopfzeile, Linien: Trennlinie über diesen Zeilen, links: linksbündige Spalten
 tabellenblatt <- function(wb, blatt, tab, titel, notiz, breiten, gruppen = NULL, linien = NULL, links = 1) {
   tab <- tab |> mutate(across(everything(), \(x) replace_na(as.character(x), "")))
   addWorksheet(wb, blatt, gridLines = FALSE)
@@ -430,6 +432,7 @@ kennwerte <- function(d, b, var) {
   )
 }
 
+# Definition der metrischen und binären Variablen 
 metrisch <- c(
   AfD            = "AfD-Neigung",
   sorge_zuw      = "Sorge über Zuwanderung",
@@ -494,7 +497,7 @@ tabellenblatt(wb, "Kategorial", desk_kategorial,
               notiz = c(quelle, "Ungewichtete Fallzahlen, in Klammern gewichtete Anteile an den gültigen Fällen.", h_nas))
 speichere(wb, "Tabellen/Deskriptive_Statistik.xlsx")
 
-# Tabellen 4 und 5: Fallzahlen und Teilnahmen ---------------------------------
+# Tabellen 4 und 5: Fallzahlen und Anzahl an Teilnahmen im SOEP ---------------------------------
 
 fallzahlen <- map_dfr(jahre_tab, function(j) {
   d <- im_jahr(ana, j)
