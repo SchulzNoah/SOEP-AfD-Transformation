@@ -10,7 +10,7 @@
 *.RData
 *.rda
 
-# Geodaten (öffentlich verfügbar, siehe README)
+# Geodaten (öffentlich verfügbar)
 Geodaten/
 
 # R und RStudio
