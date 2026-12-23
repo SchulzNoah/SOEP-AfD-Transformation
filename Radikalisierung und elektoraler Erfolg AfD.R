@@ -7,7 +7,6 @@ library(scales)                      # Prozentformatierung
 library(grid)                        # unit()-Funktion für theme-Abstände
 library(patchwork)                   # Kombination mehrerer Plots
 
-
 # Einlesen der Datensätze -------------------------------------------------
 
 # Einlesen BTW2025 Ergebnisse
