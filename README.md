@@ -52,5 +52,4 @@ install.packages(c(
 ```
 
 3. Zuerst `Data Cleaning.R` ausführen, danach die beiden Analyseskripte in beliebiger Reihenfolge.
-
-Die Skripte erzeugen außerdem einige Kontrolltabellen, die nicht Teil der Arbeit sind.
+4. Abb. 1 kann jederzeit repliziert werden.
