@@ -3,7 +3,6 @@
 
 # Laden relevanter Packages -----------------------------------------------
 
-
 suppressMessages(library(tidyverse, quietly = T))
 library(haven)
 
