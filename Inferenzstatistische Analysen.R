@@ -9,9 +9,10 @@
 # Hauptanalyse mit Logit-Modellen, zur Robustheit lineare Wahrscheinlichkeitsmodelle (LPM)
 # und eine alternative AfD-Variable. Standardfehler überall nach PSU geclustert.
 #
-# Abbildungen 5 und 6 sowie die Tabellen 1, 2 und 9 bis 13 (Nummern wie in der Arbeit)
+# Abbildungen 5 und 6 sowie die Tabellen 1, 2 und 9 bis 13
 # Vorher "Data Cleaning.R" laufen lassen
 
+# Laden relevanter Packages ------------------------------
 library(tidyverse)
 library(fixest)
 library(survival)
@@ -24,6 +25,7 @@ library(patchwork)
 library(scales)
 library(ggrepel)
 
+# Einlesen des Analyse-Samples
 daten <- readRDS("Data/soep_analysesample.rds")
 ana            <- daten$ana
 kontext        <- daten$kontext
@@ -35,12 +37,12 @@ tsd   <- \(x) formatC(x, format = "d", big.mark = ".", decimal.mark = ",")
 wsd   <- \(x, w) sqrt(sum(w * (x - weighted.mean(x, w))^2) / sum(w))
 p_txt <- \(p) if_else(p < 0.001, "< 0,001", fmt(p, 3))
 
-# R dreht die Reihenfolge in Interaktionen manchmal um (a:b = b:a), deshalb einheitlich sortieren
+# Einheitliche Sortierung der Reihung der Interaktionsterme
 norm_term <- \(x) map_chr(strsplit(x, ":"), \(p) paste(sort(p), collapse = ":"))
 
 
-# Einheitliches Tabellenformat (in beiden Analyseskripten gleich)
-#   gruppen: zweite Kopfzeile, linien: Trennlinie über diesen Zeilen, links: linksbündige Spalten
+# Einheitliches Tabellenformat (wie in Deskriptive Analysen)
+# Gruppen: zweite Kopfzeile, Linien: Trennlinie über diesen Zeilen, links: linksbündige Spalten
 tabellenblatt <- function(wb, blatt, tab, titel, notiz, breiten, gruppen = NULL, linien = NULL, links = 1) {
   tab <- tab |> mutate(across(everything(), \(x) replace_na(as.character(x), "")))
   addWorksheet(wb, blatt, gridLines = FALSE)
@@ -104,9 +106,7 @@ quelle <- "Eigene Berechnungen auf Basis des SOEP-Core v40.1, Teaching Edition, 
 
 
 # Hausman- und Mundlak-Test (Tabelle 9) ----------------------------------------
-# Hausman-Test im LPM über die Hilfsregression, weil die klassische Variante bei M2 bis M5
-# negative Werte liefern kann. Mundlak-Test im gewichteten Logit mit geclusterten
-# Standardfehlern: Sind die Personenmittelwerte gemeinsam gleich null?
+# zur Testung, ob FE oder RE spezifiziert werden sollte
 
 tv_ktrl <- c("alter_q", "bildung", "pol_int", "zuf_leben", "sorge_krim", "erw_teil", "erw_sonst", "erw_nicht")
 hd <- ana |>
@@ -206,8 +206,7 @@ schaetze_hyb_logit <- function(d, sp) pmap(sp, function(hy_rhs, region, jahr_fe,
 # FE-Logit (konditionales Logit, ungewichtet): Hier zählen nur Personen, deren AfD-Neigung wechselt
 nur_wechsler <- \(d) d |> group_by(pid) |> filter(n_distinct(AfD) > 1) |> ungroup()
 
-# clogit() kann bei method = "exact" keine geclusterten Standardfehler, deshalb von Hand:
-# Score je Person, nach PSU aufsummiert, dann Sandwich-Formel
+# geclusterte Standardfehler
 vcov_clogit <- function(m, d) {
   ok <- !is.na(coef(m)); b <- coef(m)[ok]
   X  <- model.matrix(m)[, ok, drop = FALSE]
@@ -265,6 +264,7 @@ stopifnot(all(map_dbl(c(hyb_logit, fe_lpm, hyb_lpm), nobs) == nrow(ana)),
 
 # Regressionstabellen (Tabellen 2, 12 und 13) -----------------------------------
 
+# Festlegung der Labels für die Regressionstabellen
 labels <- c(
   "zuw_w" = "Sorge über Zuwanderung (within)",
   "zuw_b" = "Sorge über Zuwanderung (between)",
@@ -310,6 +310,8 @@ labels <- c(
   "erw_nicht_b" = "Nicht erwerbstätig (between; Ref. Vollzeit)",
   "(Intercept)" = "Konstante"
 )
+
+# Definition der Reihenfolge
 reihenfolge <- norm_term(names(labels))
 names(labels) <- reihenfolge
 stopifnot(!anyDuplicated(reihenfolge))
@@ -426,6 +428,7 @@ regressionstabelle(
 
 # Modellübersicht (Tabelle 1) und Fallzahlen -------------------------------------
 
+# Haken und Kreuze zur besseren Übersicht
 haken <- \(...) c("✗", "✓")[c(...) + 1]
 tibble(Bestandteil = c("Prädiktoren", "Prädiktoren × Zeit", "Kontrollvariablen",
                "Ostdeutschland × Sorge über Zuwanderung × Zeit",
@@ -482,7 +485,7 @@ link_b <- unname(coef(m_link)["eta2"])
 link_p <- unname(fixest::pvalue(m_link)["eta2"])
 
 # Multikollinearität (Tabelle 10): VIF ohne Interaktionen und ohne Alter², weil die
-# zwangsläufig mit ihren Haupttermen zusammenhängen
+# zwangsläufig mit ihren Haupttermen zusammenhängen (kollinear sind)
 lm_vif <- lm(as.formula(paste("afd ~", pred_w, "+", pred_b, "+", sub("alter_q_w + ", "", ktrl_w, fixed = TRUE), "+",
                               sub("alter_q_b + ", "", ktrl_b, fixed = TRUE), "+ jahr")),
              data = ana, weights = w)
@@ -632,6 +635,7 @@ se_vgl <- map_dfc(list(`SE konventionell` = "iid", `SE heteroskedastie-robust` =
          .before = 1)
 
 # Bleiben die Ergebnisse von M3 bei anderen Entscheidungen stabil?
+# Sensititvitätsanalysen            
 sens_modelle <- list(
   "Hauptmodell" = m3,
   "Einkommen ohne Winsorisierung" = feglm(f_m3, data = daten$sensitivitaet$ohne_winsor, weights = ~w,
@@ -671,7 +675,7 @@ speichere(wb, "Tabellen/Annahmenpruefung.xlsx")
 
 # Average Marginal Effects und lineare Kombinationen --------------------------------
 # AMEs in Prozentpunkten, nur aus dem Hybrid-Logit: Im FE-Logit fallen die Personeneffekte
-# raus, vorhergesagte Wahrscheinlichkeiten gibt es dort also nicht
+# raus, vorhergesagte Wahrscheinlichkeiten können dort nicht bestimmt werden
 
 praed <- c(zuw = "Sorge über Zuwanderung", eink = "Log. Äquivalenzeinkommen",
            subj = "Subjektive ökonomische Deprivation")
@@ -708,6 +712,7 @@ achse_lab <- function(x) {
   if_else(is.na(x), NA_character_, formatC(round(x, d) + 0, format = "f", digits = d, big.mark = ".", decimal.mark = ","))
 }
 
+# Festlegung eines einheitlichen Themes (analog zu den sonstigen Abbildungen)
 theme_soep <- function(base_size = 11.5) {
   theme_bw(base_size = base_size, base_family = "Arial") +
     theme(
@@ -779,7 +784,7 @@ tags_abb1 <- theme(plot.tag = element_circle_tag())
 
 # Abbildung 5: Zusammenhänge nach Jahr ---------------------------------------------
 # M3 noch einmal mit Jahr als Faktor (Referenz 2014), damit jedes Jahr seinen eigenen
-# Koeffizienten bekommt und Sprünge wie 2015/16 sichtbar werden.
+# Koeffizienten bekommt und nicht-lineare Änderungen (Sprünge wie 2015/16 sichtbar werden)
 # 83%-Konfidenzintervalle: Überlappen sich zwei nicht, ist der Unterschied etwa auf dem
 # 5%-Niveau signifikant
 
@@ -898,7 +903,7 @@ ry_eff <- bind_rows(`Log-Odds` = koef_ry, AME = ame_ry, .id = "Skala") |>
   mutate(Region = regionen(ost_p)) |>
   left_join(kontext |> rename(ost_p = ost), by = c("syear", "ost_p"))
 
-# H1b: Hängen die 20 Schätzwerte mit dem Kontext zusammen? (gewichtet mit 1/SE²)
+# H1b: Hängen die 20 Schätzwerte mit dem Kontext zusammen?
 meta <- ry_eff |>
   nest(.by = Skala) |>
   mutate(m1 = map(data, \(d) lm(estimate ~ kontext, data = d, weights = 1 / std.error^2)),
@@ -1018,7 +1023,7 @@ tabellenblatt(wb, "Meta_Regression", meta_tab |>
 speichere(wb, "Tabellen/Jahresspezifische_Effekte.xlsx")
 
 
-# Wichtigste Ergebnisse in der Konsole ----------------------------------------------
+# Relevante Ergebnisse in der Konsole ----------------------------------------------
 
 print(hausman_tab)
 print(annahmen |> select(Annahme, Statistik, p))
