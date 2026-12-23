@@ -1,6 +1,6 @@
 # Partei im Wandel, Erklärungsfaktoren im Wandel?
 
-**Einwanderungssorgen, ökonomische Lage und AfD-Neigung (2014–2023)**
+**Einwanderungssorgen, ökonomische Deprivation und AfD-Neigung (2014–2023)**
 
 R-Code, Abbildungen und Tabellen zu einer Forschungsarbeit mit dem Sozio-oekonomischen Panel (SOEP). Untersucht wird, ob sich der Zusammenhang zwischen Sorgen über Zuwanderung bzw. ökonomischer Deprivation und der AfD-Neigung im Zeitverlauf verändert hat.
 
@@ -16,10 +16,10 @@ R-Code, Abbildungen und Tabellen zu einer Forschungsarbeit mit dem Sozio-oekonom
 
 | Skript | Inhalt | Ergebnisse in der Arbeit |
 |---|---|---|
-| `Data Cleaning.R` | Aufbereitung der SOEP-Daten, Analysesample | – |
+| `Data Cleaning.R` | Aufbereitung der SOEP-Daten (Data Wrangling) | – |
 | `Deskriptive Analysen.R` | Deskriptive Abbildungen und Tabellen | Abb. 2–4 und 7, Tab. 3–8 |
 | `Inferenzstatistische Analysen.R` | Regressionsmodelle, Tests, Robustheitsprüfungen | Abb. 5–6, Tab. 1–2 und 9–13 |
-| `Radikalisierung und elektoraler Erfolg AfD.R` | Einstufung und Wahlergebnisse der AfD (unabhängig von den SOEP-Skripten) | Abb. 1 |
+| `Radikalisierung und elektoraler Erfolg AfD.R` | Einstufung und Wahlergebnisse der AfD | Abb. 1 |
 
 Die Abbildungen liegen in `Abbildungen/`, die Tabellen in `Tabellen/`.
 
