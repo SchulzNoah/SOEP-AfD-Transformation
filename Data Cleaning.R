@@ -1,7 +1,5 @@
-# Forschungsarbeit SOEP: Transformation der AfD-Wählerschaft --------------
+# Forschungsarbeit SOEP: Transformation der AfD-Neigung (2014–2023) --------------
 
-
-# Das Working Directory muss der Projektordner sein (mit dem Unterordner "Data")
 
 # Laden relevanter Packages -----------------------------------------------
 
@@ -257,11 +255,10 @@ modellvars <- c("AfD", "sorge_zuw", "eink_log2", "subj_dep", "age", "sex", "bild
 pmittel   <- function(x, id, w) ave(x * w, id) / ave(w, id)
 zentriere <- function(x, id, w) x - pmittel(x, id, w)
 
-# Einkommen am 1. und 99. Perzentil kappen, weil einzelne Angaben unplausibel sind
-# (z. B. 1 € oder über 1 Mio. € im Monat)
+# Einkommen am 1. und 99. Perzentil kappen zur Vermeidung von Ausreißern
 grenzen_eink <- quantile(soep_voll$eink_log2, c(0.01, 0.99), na.rm = TRUE)
 
-# Als Funktion, damit die Varianten für die Robustheitschecks genauso aufbereitet werden
+# Funktion für Analysesample (für Regressionsschätzungen)
 bilde_sample <- function(daten, winsor = TRUE) {
   ana <- daten |>
     drop_na(all_of(modellvars), psu, strat) |>
@@ -315,11 +312,13 @@ bilde_sample <- function(daten, winsor = TRUE) {
 ana <- bilde_sample(soep_voll)
 
 # Varianten: ohne gekapptes Einkommen und mit der alternativen AfD-Variable
+# für Sensitivitätsanalysen
 sensitivitaet <- list(
   ohne_winsor = bilde_sample(soep_voll, winsor = FALSE),
   afd_alt     = bilde_sample(soep_voll |> mutate(AfD = AfD_alt))
 )
 
+# Speichern als RDS-Objekt für deskriptive und inferenzstat. Analysen
 saveRDS(list(ana = ana, kontext = kontext, kontext_mittel = kontext_mittel,
              sensitivitaet = sensitivitaet),
         "Data/soep_analysesample.rds")
